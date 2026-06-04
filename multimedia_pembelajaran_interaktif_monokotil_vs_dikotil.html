@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MPI IPA Kelas 7: Monokotil & Dikotil</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f0fdf4;
+      user-select: none; /* Cocok untuk IFP agar tidak ter-block saat disentuh */
+    }
+    .font-kids {
+      font-family: 'Fredoka', sans-serif;
+    }
+    /* Kustom scrollbar untuk estetika */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #86efac;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4ade80;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- TOP BAR & GLOBAL ACTIONS -->
+  <header class="bg-emerald-600 text-white shadow-md px-6 py-4 flex flex-wrap justify-between items-center gap-4 z-10">
+    <div class="flex items-center gap-3">
+      <div class="p-2 bg-emerald-500 rounded-lg text-white">
+        <i class="fa-solid fa-leaf text-2xl animate-pulse"></i>
+      </div>
+      <div>
+        <h1 class="text-xl md:text-2xl font-bold font-kids tracking-wider">SIPOTIL (Sistem Monokotil & Dikotil)</h1>
+        <p class="text-xs text-emerald-100 font-medium">IPA SMP Kelas 7 - Kurikulum Merdeka</p>
+      </div>
+    </div>
+    
+    <div class="flex items-center gap-4 flex-wrap">
+      <!-- Identitas Siswa Active Info -->
+      <div id="student-tag" class="hidden bg-emerald-700 px-4 py-2 rounded-full text-sm font-semibold flex items-center gap-2 border border-emerald-500">
+        <i class="fa-solid fa-user-graduate"></i>
+        <span id="display-student-name">-</span> | <span id="display-student-school">-</span>
+      </div>
+      
+      <!-- Tombol Layar Penuh -->
+      <button onclick="toggleFullScreen()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-2 px-4 rounded-full shadow-lg transition transform active:scale-95 flex items-center gap-2 text-sm">
+        <i id="fs-icon" class="fa-solid fa-expand"></i>
+        <span id="fs-text">Layar Penuh</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 flex flex-col md:flex-row p-4 md:p-6 gap-6 max-w-7xl w-full mx-auto">
+    
+    <!-- LEFT NAVIGATION (Hanya muncul setelah login) -->
+    <nav id="side-nav" class="hidden w-full md:w-64 bg-white rounded-3xl p-4 shadow-xl border border-emerald-100 flex-col gap-3 h-fit">
+      <div class="text-center pb-4 border-b border-gray-100">
+        <span class="text-xs font-bold text-emerald-600 tracking-wider uppercase">Menu Utama</span>
+      </div>
+      
+      <button onclick="switchTab('tujuan')" id="nav-tujuan" class="nav-btn w-full py-3 px-4 rounded-2xl flex items-center gap-3 text-left font-semibold transition active:scale-95 bg-emerald-50 text-emerald-700">
+        <i class="fa-solid fa-compass text-lg"></i>
+        <span>Tujuan & Panduan</span>
+      </button>
+      
+      <button onclick="switchTab('materi')" id="nav-materi" class="nav-btn w-full py-3 px-4 rounded-2xl flex items-center gap-3 text-left font-semibold transition active:scale-95 text-gray-600 hover:bg-slate-50">
+        <i class="fa-solid fa-book-open text-lg text-emerald-500"></i>
+        <span>Rangkuman Materi</span>
+      </button>
+      
+      <button onclick="switchTab('petualangan')" id="nav-petualangan" class="nav-btn w-full py-3 px-4 rounded-2xl flex items-center gap-3 text-left font-semibold transition active:scale-95 text-gray-600 hover:bg-slate-50">
+        <i class="fa-solid fa-map-marked-alt text-lg text-emerald-500"></i>
+        <span>Ayo Berpetualang!</span>
+      </button>
+      
+      <button onclick="switchTab('asesmen')" id="nav-asesmen" class="nav-btn w-full py-3 px-4 rounded-2xl flex items-center gap-3 text-left font-semibold transition active:scale-95 text-gray-600 hover:bg-slate-50">
+        <i class="fa-solid fa-clipboard-list text-lg text-emerald-500"></i>
+        <span>Asesmen Sumatif</span>
+      </button>
+      
+      <button onclick="switchTab('hots')" id="nav-hots" class="nav-btn w-full py-3 px-4 rounded-2xl flex items-center gap-3 text-left font-semibold transition active:scale-95 text-gray-600 hover:bg-slate-50">
+        <i class="fa-solid fa-brain text-lg text-emerald-500"></i>
+        <span>Tantangan HOTS</span>
+      </button>
+
+      <div class="mt-4 pt-4 border-t border-gray-100 text-center">
+        <button onclick="logout()" class="text-xs font-semibold text-rose-500 hover:text-rose-700 flex items-center justify-center gap-1 mx-auto">
+          <i class="fa-solid fa-right-from-bracket"></i> Keluar / Ganti Akun
+        </button>
+      </div>
+    </nav>
+
+    <!-- CONTENT DISPLAY AREA -->
+    <div class="flex-1 bg-white rounded-3xl p-5 md:p-8 shadow-xl border border-emerald-100 relative min-h-[500px]">
+
+      <!-- ================= WELCOME / LOGIN SCREEN ================= -->
+      <section id="pane-welcome" class="block space-y-6">
+        <div class="max-w-2xl mx-auto">
+          <!-- Banner Pengantar Bu Dewi -->
+          <div class="bg-emerald-50 rounded-2xl p-6 border-2 border-emerald-200 relative overflow-hidden mb-6">
+            <div class="absolute right-0 bottom-0 opacity-10 pointer-events-none transform translate-y-6 translate-x-4">
+              <i class="fa-solid fa-chalkboard-user text-[150px] text-emerald-900"></i>
+            </div>
+            
+            <div class="flex items-start gap-4">
+              <div class="bg-emerald-600 text-white rounded-full p-4 text-center shrink-0 w-16 h-16 flex items-center justify-center font-bold text-xl border-4 border-white shadow-md">
+                BD
+              </div>
+              <div>
+                <h3 class="font-kids text-xl text-emerald-800 font-semibold mb-1">Pesan Hangat dari Bu Dewi Lismana Sari</h3>
+                <p class="text-sm text-emerald-600 font-bold">Halo Generasi Saintis Muda! 🌟</p>
+                <blockquote class="text-gray-700 italic text-sm mt-2 leading-relaxed">
+                  "Selamat datang anak-anakku yang hebat di dunia botani! Memahami alam di sekitar kita dimulai dari mengenali keberagaman tumbuhan. Melalui multimedia interaktif ini, mari kita asah ketelitian, bangun kolaborasi, dan hadapi tantangan petualangan seru ini. Jangan takut salah, karena setiap langkah dalam sains adalah bagian dari penemuan baru. Tetaplah penasaran dan semangat belajar!"
+                </blockquote>
+              </div>
+            </div>
+          </div>
+
+          <!-- Form Input Siswa -->
+          <div class="bg-amber-50 rounded-2xl p-6 border-2 border-amber-200 shadow-md">
+            <h2 class="font-kids text-2xl text-amber-800 font-bold mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-id-card-clip text-amber-600"></i> Mulai Belajar & Berpetualang!
+            </h2>
+            <p class="text-xs text-amber-700 mb-4 font-semibold">Silakan masukkan identitasmu terlebih dahulu sebelum memulai pembelajaran interaktif:</p>
+            
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1">Nama Lengkap Siswa:</label>
+                <input type="text" id="input-name" required placeholder="Contoh: Amanda Kirana" class="w-full px-4 py-3 rounded-xl border-2 border-amber-200 focus:outline-none focus:border-emerald-500 font-semibold text-slate-700 transition">
+              </div>
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1">Asal Sekolah:</label>
+                <input type="text" id="input-school" required placeholder="Contoh: SMP Negeri 1 Jakarta" class="w-full px-4 py-3 rounded-xl border-2 border-amber-200 focus:outline-none focus:border-emerald-500 font-semibold text-slate-700 transition">
+              </div>
+              <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition transform active:scale-95 flex items-center justify-center gap-2 text-lg">
+                <i class="fa-solid fa-play-circle text-xl"></i>
+                Masuk ke Pembelajaran
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PANE: TUJUAN & PANDUAN ================= -->
+      <section id="pane-tujuan" class="hidden space-y-6">
+        <h2 class="font-kids text-3xl text-emerald-800 font-bold flex items-center gap-2 border-b-2 border-slate-100 pb-3">
+          <i class="fa-solid fa-compass text-emerald-600"></i> Tujuan & Panduan
+        </h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-gradient-to-br from-emerald-50 to-emerald-100 p-6 rounded-2xl border border-emerald-200 space-y-4 shadow-sm">
+            <h3 class="font-kids text-xl text-emerald-800 font-bold flex items-center gap-2">
+              <i class="fa-solid fa-bullseye text-emerald-600"></i> Tujuan Pembelajaran
+            </h3>
+            <div class="bg-white p-4 rounded-xl border border-emerald-200/50">
+              <p class="text-slate-700 leading-relaxed font-medium">
+                Melalui literasi bahan bacaan, siswa kelas 7 dapat <strong class="text-emerald-700">mengidentifikasi perbedaan tumbuhan monokotil dan dikotil secara umum</strong> dengan tepat melalui observasi visual dan pemecahan tantangan permainan.
+              </p>
+            </div>
+            <div class="space-y-2 text-sm text-emerald-900">
+              <p class="font-bold">Kriteria Ketercapaian:</p>
+              <ul class="list-disc pl-5 space-y-1">
+                <li>Membedakan struktur keping biji (kotiledon).</li>
+                <li>Membedakan sistem perakaran (serabut vs tunggang).</li>
+                <li>Menganalisis pola pertulangan daun.</li>
+                <li>Menjelaskan tipe batang dan jumlah kelopak bunga.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="bg-gradient-to-br from-amber-50 to-amber-100 p-6 rounded-2xl border border-amber-200 space-y-4 shadow-sm">
+            <h3 class="font-kids text-xl text-amber-800 font-bold flex items-center gap-2">
+              <i class="fa-solid fa-circle-question text-amber-600"></i> Panduan Penggunaan
+            </h3>
+            <ol class="list-decimal pl-5 space-y-3 text-slate-700 text-sm">
+              <li>Pahami <strong>Rangkuman Materi</strong> untuk mendapatkan bekal pengetahuan.</li>
+              <li>Selesaikan game tantangan <strong>Ayo Berpetualang</strong> yang terdiri dari 3 Level. Setiap level memiliki 3 tingkat kesulitan (Mudah, Sedang, Sulit). Anda harus menyelesaikan semua untuk menjadi Botani Master!</li>
+              <li>Lakukan <strong>Asesmen Sumatif Mandiri</strong> (Proyek Praktik) untuk mendalami materi langsung di lingkunganmu.</li>
+              <li>Uji analisis berpikir kritis pada menu <strong>Tantangan HOTS</strong>.</li>
+            </ol>
+            <div class="p-3 bg-amber-500/10 text-amber-800 rounded-lg text-xs font-semibold flex gap-2 items-center">
+              <i class="fa-solid fa-hand-pointer text-amber-600 text-base"></i>
+              <span>Gunakan layar sentuh IFP secara perlahan untuk menyeret atau memilih jawaban.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-4">
+          <button onclick="switchTab('materi')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition transform active:scale-95 flex items-center gap-2">
+            Pelajari Materi <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= PANE: RANGKUMAN MATERI ================= -->
+      <section id="pane-materi" class="hidden space-y-6">
+        <h2 class="font-kids text-3xl text-emerald-800 font-bold flex items-center gap-2 border-b-2 border-slate-100 pb-3">
+          <i class="fa-solid fa-book-open text-emerald-600"></i> Rangkuman Materi: Monokotil vs Dikotil
+        </h2>
+
+        <!-- Tab Perbandingan Visual -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          
+          <!-- Monokotil -->
+          <div class="border-2 border-teal-200 bg-teal-50/30 rounded-2xl p-5 space-y-4">
+            <div class="flex items-center gap-2 bg-teal-600 text-white px-4 py-2 rounded-xl font-kids text-lg">
+              <i class="fa-solid fa-seedling"></i>
+              <span>Tumbuhan Monokotil (Keping Satu)</span>
+            </div>
+            
+            <p class="text-sm text-slate-600">Tumbuhan monokotil (monocotyledoneae) adalah tumbuhan berbunga yang bijinya hanya memiliki satu daun lembaga atau keping biji (kotiledon).</p>
+            
+            <!-- Karakteristik List -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="bg-white p-3 rounded-xl border border-teal-100 flex gap-3 items-center">
+                <div class="text-teal-600 text-xl font-bold font-kids">Akar</div>
+                <div class="text-xs text-slate-700"><strong>Serabut</strong>, tidak berkambium.</div>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-teal-100 flex gap-3 items-center">
+                <div class="text-teal-600 text-xl font-bold font-kids">Batang</div>
+                <div class="text-xs text-slate-700">Tidak bercabang, pembuluh menyebar, tidak berkambium.</div>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-teal-100 flex gap-3 items-center">
+                <div class="text-teal-600 text-xl font-bold font-kids">Daun</div>
+                <div class="text-xs text-slate-700">Melengkung atau sejajar (seperti pita).</div>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-teal-100 flex gap-3 items-center">
+                <div class="text-teal-600 text-xl font-bold font-kids">Bunga</div>
+                <div class="text-xs text-slate-700">Kelipatan <strong>3</strong> (tiga).</div>
+              </div>
+            </div>
+
+            <!-- Galeri Monokotil -->
+            <div>
+              <p class="text-xs font-bold text-teal-800 mb-2 uppercase tracking-wide">Contoh Tumbuhan Monokotil:</p>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="bg-white p-2 rounded-lg border border-teal-200 text-center shadow-xs">
+                  <span class="text-2xl">🌴</span>
+                  <p class="text-xs font-semibold mt-1">Kelapa</p>
+                </div>
+                <div class="bg-white p-2 rounded-lg border border-teal-200 text-center shadow-xs">
+                  <span class="text-2xl">🌾</span>
+                  <p class="text-xs font-semibold mt-1">Padi</p>
+                </div>
+                <div class="bg-white p-2 rounded-lg border border-teal-200 text-center shadow-xs">
+                  <span class="text-2xl">🌽</span>
+                  <p class="text-xs font-semibold mt-1">Jagung</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dikotil -->
+          <div class="border-2 border-rose-200 bg-rose-50/30 rounded-2xl p-5 space-y-4">
+            <div class="flex items-center gap-2 bg-rose-600 text-white px-4 py-2 rounded-xl font-kids text-lg">
+              <i class="fa-solid fa-tree"></i>
+              <span>Tumbuhan Dikotil (Keping Dua)</span>
+            </div>
+            
+            <p class="text-sm text-slate-600">Tumbuhan dikotil (dicotyledoneae) adalah kelompok tumbuhan berbunga yang memiliki biji berkeping dua atau dua daun lembaga.</p>
+            
+            <!-- Karakteristik List -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="bg-white p-3 rounded-xl border border-rose-100 flex gap-3 items-center">
+                <div class="text-rose-600 text-xl font-bold font-kids">Akar</div>
+                <div class="text-xs text-slate-700"><strong>Tunggang</strong>, berkambium kokoh.</div>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-rose-100 flex gap-3 items-center">
+                <div class="text-rose-600 text-xl font-bold font-kids">Batang</div>
+                <div class="text-xs text-slate-700">Bercabang-cabang, pembuluh teratur, berkambium.</div>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-rose-100 flex gap-3 items-center">
+                <div class="text-rose-600 text-xl font-bold font-kids">Daun</div>
+                <div class="text-xs text-slate-700">Menyirip atau menjari (seperti tangan).</div>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-rose-100 flex gap-3 items-center">
+                <div class="text-rose-600 text-xl font-bold font-kids">Bunga</div>
+                <div class="text-xs text-slate-700">Kelipatan <strong>4 atau 5</strong>.</div>
+              </div>
+            </div>
+
+            <!-- Galeri Dikotil -->
+            <div>
+              <p class="text-xs font-bold text-rose-800 mb-2 uppercase tracking-wide">Contoh Tumbuhan Dikotil:</p>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="bg-white p-2 rounded-lg border border-rose-200 text-center shadow-xs">
+                  <span class="text-2xl">🥭</span>
+                  <p class="text-xs font-semibold mt-1">Mangga</p>
+                </div>
+                <div class="bg-white p-2 rounded-lg border border-rose-200 text-center shadow-xs">
+                  <span class="text-2xl">🥜</span>
+                  <p class="text-xs font-semibold mt-1">Kacang Tanah</p>
+                </div>
+                <div class="bg-white p-2 rounded-lg border border-rose-200 text-center shadow-xs">
+                  <span class="text-2xl">🌻</span>
+                  <p class="text-xs font-semibold mt-1">Matahari</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Tabel Perbandingan Komparatif -->
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b-2 border-slate-300 text-slate-700 font-bold bg-white">
+                <th class="p-3">Organ Pembeda</th>
+                <th class="p-3 text-teal-700">Monokotil</th>
+                <th class="p-3 text-rose-700">Dikotil</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-slate-600 font-medium">
+              <tr>
+                <td class="p-3 font-bold text-slate-700">Keping Biji (Kotiledon)</td>
+                <td class="p-3">Satu keping</td>
+                <td class="p-3">Dua keping</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-bold text-slate-700">Sistem Perakaran</td>
+                <td class="p-3">Akar Serabut (tidak ada akar utama)</td>
+                <td class="p-3">Akar Tunggang (ada akar utama yang membesar)</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-bold text-slate-700">Kambium & Batang</td>
+                <td class="p-3">Tidak ada kambium, batang tidak bercabang</td>
+                <td class="p-3">Ada kambium, batang bercabang dan keras</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-bold text-slate-700">Tulang Daun</td>
+                <td class="p-3">Sejajar atau melengkung</td>
+                <td class="p-3">Menyirip atau menjari</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-bold text-slate-700">Kelopak Bunga</td>
+                <td class="p-3">Kelipatan 3</td>
+                <td class="p-3">Kelipatan 4 atau 5</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex justify-between pt-4">
+          <button onclick="switchTab('tujuan')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 px-6 rounded-xl transition">
+            <i class="fa-solid fa-arrow-left"></i> Kembali ke Panduan
+          </button>
+          <button onclick="switchTab('petualangan')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition transform active:scale-95 flex items-center gap-2">
+            Mulai Berpetualang! <i class="fa-solid fa-map-marked-alt animate-bounce"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= PANE: AYO BERPETUALANG ================= -->
+      <section id="pane-petualangan" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b-2 border-slate-100 pb-3">
+          <h2 class="font-kids text-3xl text-emerald-800 font-bold flex items-center gap-2">
+            <i class="fa-solid fa-map-marked-alt text-emerald-600"></i> Ayo Berpetualang!
+          </h2>
+          <!-- Score global tracker -->
+          <div class="bg-amber-100 border border-amber-300 text-amber-800 font-bold px-4 py-1.5 rounded-full text-sm flex items-center gap-2">
+            <i class="fa-solid fa-star text-amber-500 animate-spin"></i>
+            <span>Skor Petualangan: <span id="adventure-score">0</span> XP</span>
+          </div>
+        </div>
+
+        <!-- PROGRESS VISUALIZATION CARD -->
+        <div class="bg-gradient-to-r from-emerald-800 to-teal-800 text-white p-5 rounded-2xl shadow-md space-y-3">
+          <div class="flex justify-between items-center text-sm">
+            <span class="font-bold flex items-center gap-1"><i class="fa-solid fa-bars-progress"></i> Peta Progres Petualangan</span>
+            <span class="text-xs bg-emerald-600 px-3 py-1 rounded-full font-bold text-emerald-100"><span id="pct-text">0%</span> Selesai</span>
+          </div>
+          
+          <div class="w-full bg-emerald-950 rounded-full h-4 overflow-hidden border border-emerald-700">
+            <div id="visual-progress-bar" class="bg-amber-400 h-full transition-all duration-500 ease-out" style="width: 0%;"></div>
+          </div>
+          
+          <!-- Indikator 3 Level -->
+          <div class="grid grid-cols-3 text-center text-xs pt-1">
+            <div class="font-semibold text-teal-100">Level 1: Organ Tumbuhan</div>
+            <div class="font-semibold text-teal-100">Level 2: Klasifikasi Cepat</div>
+            <div class="font-semibold text-teal-100">Level 3: Labirin Kunci</div>
+          </div>
+        </div>
+
+        <!-- LEVEL SELECTION HUB -->
+        <div id="game-selection-hub" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          
+          <!-- LEVEL 1 CARD -->
+          <div class="bg-white border-2 border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between hover:border-emerald-300 transition">
+            <div class="p-5 space-y-3">
+              <div class="flex justify-between items-start">
+                <span class="bg-sky-100 text-sky-800 text-xs font-bold px-2.5 py-1 rounded-full uppercase">Level 1</span>
+                <span id="badge-l1" class="text-rose-500 text-xs font-bold"><i class="fa-solid fa-circle-xmark"></i> Belum Selesai</span>
+              </div>
+              <h3 class="font-kids text-xl text-slate-800 font-bold">Mencari Organ Pembeda</h3>
+              <p class="text-slate-600 text-xs leading-relaxed">Pahami organ perakarannya, keping bijinya, pola tulang daunnya, dan jumlah kelopaknya. Sangat cocok untuk pemanasan!</p>
+              
+              <!-- Sub Tantangan Progress -->
+              <div class="pt-2 space-y-1.5 border-t border-slate-100 text-xs font-semibold">
+                <div class="flex justify-between items-center">
+                  <span class="text-slate-500">Tantangan Mudah:</span>
+                  <span id="l1-easy-state" class="text-rose-500">❌ Terkunci</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="text-slate-500">Tantangan Sedang:</span>
+                  <span id="l1-medium-state" class="text-rose-500">❌ Terkunci</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="text-slate-500">Tantangan Sulit:</span>
+                  <span id="l1-hard-state" class="text-rose-500">❌ Terkunci</span>
+                </div>
+              </div>
+            </div>
+            <div class="p-4 bg-slate-50 border-t border-slate-100">
+              <button onclick="startChallenge(1, 'easy')" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2 rounded-xl text-sm transition">
+                Mulai Level 1
+              </button>
+            </div>
+          </div>
+
+          <!-- LEVEL 2 CARD -->
+          <div class="bg-white border-2 border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between hover:border-emerald-300 transition">
+            <div class="p-5 space-y-3">
+              <div class="flex justify-between items-start">
+                <span class="bg-indigo-100 text-indigo-800 text-xs font-bold px-2.5 py-1 rounded-full uppercase">Level 2</span>
+                <span id="badge-l2" class="text-rose-500 text-xs font-bold"><i class="fa-solid fa-circle-xmark"></i> Belum Selesai</span>
+              </div>
+              <h3 class="font-kids text-xl text-slate-800 font-bold">Klasifikasi Cepat</h3>
+              <p class="text-slate-600 text-xs leading-relaxed">Kelompokkan berbagai macam tumbuhan di sekitarmu secara cepat ke dalam wadah Monokotil atau Dikotil.</p>
+              
+              <!-- Sub Tantangan Progress -->
+              <div class="pt-2 space-y-1.5 border-t border-slate-100 text-xs font-semibold">
+                <div class="flex justify-between items-center">
+                  <span class="text-slate-500">Tantangan Mudah:</span>
+                  <span id="l2-easy-state" class="text-rose-500">❌ Terkunci</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="text-slate-500">Tantangan Sedang:</span>
+                  <span id="l2-medium-state" class="text-rose-500">❌ Terkunci</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="text-slate-500">Tantangan Sulit:</span>
+                  <span id="l2-hard-state" class="text-rose-500">❌ Terkunci</span>
+                </div>
+              </div>
+            </div>
+            <div class="p-4 bg-slate-50 border-t border-slate-100">
+              <button id="btn-start-l2" onclick="startChallenge(2, 'easy')" disabled class="w-full bg-slate-300 text-slate-500 cursor-not-allowed font-bold py-2 rounded-xl text-sm transition">
+                Selesaikan Lvl 1 Dulu
+              </button>
+            </div>
+          </div>
+
+          <!-- LEVEL 3 CARD -->
+          <div class="bg-white border-2 border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between hover:border-emerald-300 transition">
+            <div class="p-5 space-y-3">
+              <div class="flex justify-between items-start">
+                <span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full uppercase">Level 3</span>
+                <span id="badge-l3" class="text-rose-500 text-xs font-bold"><i class="fa-solid fa-circle-xmark"></i> Belum Selesai</span>
+              </div>
+              <h3 class="font-kids text-xl text-slate-800 font-bold">Kunci Dikotom & Labirin</h3>
+              <p class="text-slate-600 text-xs leading-relaxed">Petualangan rumit menelusuri kunci determinasi sederhana untuk mendeteksi identitas tumbuhan misterius!</p>
+              
+              <!-- Sub Tantangan Progress -->
+              <div class="pt-2 space-y-1.5 border-t border-slate-100 text-xs font-semibold">
+                <div class="flex justify-between items-center">
+                  <span class="text-slate-500">Tantangan Mudah:</span>
+                  <span id="l3-easy-state" class="text-rose-500">❌ Terkunci</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="text-slate-500">Tantangan Sedang:</span>
+                  <span id="l3-medium-state" class="text-rose-500">❌ Terkunci</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="text-slate-500">Tantangan Sulit:</span>
+                  <span id="l3-hard-state" class="text-rose-500">❌ Terkunci</span>
+                </div>
+              </div>
+            </div>
+            <div class="p-4 bg-slate-50 border-t border-slate-100">
+              <button id="btn-start-l3" onclick="startChallenge(3, 'easy')" disabled class="w-full bg-slate-300 text-slate-500 cursor-not-allowed font-bold py-2 rounded-xl text-sm transition">
+                Selesaikan Lvl 2 Dulu
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ================= ACTIVE CHALLENGE PLAYGROUND ================= -->
+        <div id="game-playground" class="hidden bg-slate-50 border-2 border-emerald-400 p-6 rounded-2xl relative shadow-inner">
+          <div class="flex justify-between items-center mb-4 border-b pb-2">
+            <div>
+              <span id="play-level-indicator" class="text-xs bg-emerald-600 text-white font-bold px-3 py-1 rounded-full uppercase">Level X</span>
+              <span id="play-difficulty-indicator" class="text-xs bg-amber-500 text-white font-bold px-3 py-1 rounded-full uppercase ml-1">Kesulitan</span>
+            </div>
+            <button onclick="exitPlayground()" class="text-slate-400 hover:text-rose-500 font-bold text-sm">
+              <i class="fa-solid fa-rectangle-xmark text-lg"></i> Keluar Game
+            </button>
+          </div>
+
+          <!-- Bagian Pertanyaan & Interaksi -->
+          <div id="game-interactive-content" class="min-h-[250px] flex flex-col justify-between">
+            <!-- Disuntik lewat JS dinamik -->
+          </div>
+          
+          <!-- Alert Box Khusus untuk Feedback (Pengganti Alert) -->
+          <div id="game-feedback-alert" class="hidden mt-4 p-4 rounded-xl text-center font-semibold transition-all"></div>
+        </div>
+
+        <div id="adventure-complete-message" class="hidden bg-emerald-100 border-2 border-emerald-400 p-6 rounded-2xl text-center space-y-4">
+          <span class="text-5xl">🏆🌟👑</span>
+          <h3 class="font-kids text-2xl text-emerald-800 font-bold">Luar Biasa, Kamu adalah Botani Master!</h3>
+          <p class="text-slate-700 text-sm max-w-lg mx-auto">
+            Selamat, kamu telah menyelesaikan semua tingkatan petualangan (Level 1-3) mulai dari tingkat Mudah, Sedang, hingga Sulit! Ilmu tentang Monokotil dan Dikotil telah berhasil kamu kuasai secara utuh.
+          </p>
+          <div class="p-4 bg-white rounded-xl inline-block border-2 border-emerald-200">
+            <span class="text-sm font-bold text-slate-600">Total Skor yang Kamu Kumpulkan:</span>
+            <div class="text-3xl font-extrabold text-amber-500"><span id="final-adventure-score">0</span> XP</div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= PANE: ASESMEN SUMATIF ================= -->
+      <section id="pane-asesmen" class="hidden space-y-6">
+        <h2 class="font-kids text-3xl text-emerald-800 font-bold flex items-center gap-2 border-b-2 border-slate-100 pb-3">
+          <i class="fa-solid fa-clipboard-list text-emerald-600"></i> Asesmen Sumatif: Proyek Detektif Tanaman
+        </h2>
+        
+        <p class="text-sm text-slate-600">
+          Selamat! Kamu ditantang untuk membuktikan pemahamanmu di dunia nyata dengan menjadi seorang <strong>Detektif Tanaman</strong>. Kamu bisa mengerjakan aktivitas praktik ini secara individu atau berpasangan.
+        </p>
+
+        <div class="bg-emerald-50 border-2 border-emerald-200 p-6 rounded-2xl space-y-4">
+          <h3 class="font-kids text-xl text-emerald-800 font-bold flex items-center gap-2">
+            <i class="fa-solid fa-briefcase"></i> Misi Proyek: Eksplorasi Sekolah / Rumah
+          </h3>
+          
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-700">
+            <div class="bg-white p-4 rounded-xl border border-emerald-100 space-y-2">
+              <span class="text-emerald-600 font-bold text-sm block">1. Kumpulkan Data</span>
+              <p>Pergilah ke taman sekolah, halaman rumah, atau kebun. Temukan minimal <strong>2 jenis tanaman yang berbeda</strong>.</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-emerald-100 space-y-2">
+              <span class="text-emerald-600 font-bold text-sm block">2. Amati Organ Tubuh</span>
+              <p>Amati tulang daunnya, tipe batangnya, akarnya (jika ada herba kecil yang tercabut), dan bunga jika ada.</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-emerald-100 space-y-2">
+              <span class="text-emerald-600 font-bold text-sm block">3. Dokumentasikan</span>
+              <p>Buat laporan dalam bentuk kertas gambar, karton, presentasi slide digital, atau video pendek berdurasi 2 menit.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="border-2 border-slate-200 rounded-2xl overflow-hidden">
+          <div class="bg-slate-100 px-5 py-3 font-bold text-slate-700 text-sm flex justify-between items-center">
+            <span>Lembar Rubrik Penilaian Proyek</span>
+            <span class="text-xs bg-slate-300 text-slate-800 px-2 py-1 rounded-md">Skor Maksimal: 100</span>
+          </div>
+          <div class="p-4 space-y-3 text-xs md:text-sm">
+            <div class="flex justify-between py-2 border-b">
+              <div>
+                <p class="font-bold text-slate-800">Kesesuaian Identifikasi Karakteristik (Bobot 40%)</p>
+                <p class="text-xs text-slate-500">Ketepatan dalam memasangkan nama tumbuhan dengan ciri monokotil/dikotil berdasarkan bukti foto/gambar.</p>
+              </div>
+              <span class="font-bold text-emerald-600">Skor: 0 - 40</span>
+            </div>
+            <div class="flex justify-between py-2 border-b">
+              <div>
+                <p class="font-bold text-slate-800">Kualitas Laporan & Visual (Bobot 30%)</p>
+                <p class="text-xs text-slate-500">Kerapian penyajian, pelabelan bagian-bagian daun/akar tumbuhan, kemudahan dalam dibaca.</p>
+              </div>
+              <span class="font-bold text-emerald-600">Skor: 0 - 30</span>
+            </div>
+            <div class="flex justify-between py-2 border-b">
+              <div>
+                <p class="font-bold text-slate-800">Argumen & Kesimpulan (Bobot 30%)</p>
+                <p class="text-xs text-slate-500">Mampu memberikan kesimpulan ilmiah perbedaan monokotil dan dikotil dengan kata-kata sendiri.</p>
+              </div>
+              <span class="font-bold text-emerald-600">Skor: 0 - 30</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 p-5 rounded-xl border flex flex-col md:flex-row items-center justify-between gap-4">
+          <div class="space-y-1 text-center md:text-left">
+            <h4 class="font-bold text-slate-800">Sudahkah Guru Memberikan Penilaian Lapangan?</h4>
+            <p class="text-xs text-slate-500">Simulasikan pengisian nilai proyek Anda di sini berdasarkan konfirmasi guru IPA.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="number" id="input-project-score" min="0" max="100" placeholder="0 - 100" class="w-24 px-3 py-2 rounded-lg border-2 text-center font-bold">
+            <button onclick="saveProjectScore()" class="bg-emerald-600 text-white font-bold px-4 py-2 rounded-lg text-xs hover:bg-emerald-700 transition">
+              Simpan Nilai
+            </button>
+          </div>
+        </div>
+        
+        <div id="project-score-feedback" class="hidden text-center font-semibold text-emerald-700"></div>
+      </section>
+
+      <!-- ================= PANE: TANTANGAN HOTS ================= -->
+      <section id="pane-hots" class="hidden space-y-6">
+        <h2 class="font-kids text-3xl text-emerald-800 font-bold flex items-center gap-2 border-b-2 border-slate-100 pb-3">
+          <i class="fa-solid fa-brain text-emerald-600"></i> Tantangan Soal HOTS (Uraian)
+        </h2>
+
+        <p class="text-sm text-slate-600">
+          Ujilah kemampuan analisismu melalui studi kasus botani kehidupan nyata berikut ini. Jawablah di buku tulismu atau ketikkan analisis gagasanmu langsung di bawah ini!
+        </p>
+
+        <!-- Studi Kasus -->
+        <div class="bg-amber-50 border-2 border-amber-200 p-6 rounded-2xl space-y-3">
+          <div class="flex items-center gap-2 text-amber-800 font-bold">
+            <i class="fa-solid fa-newspaper text-xl"></i>
+            <span>Studi Kasus: Misteri Pohon "X" di Halaman Rumah Pak Roni</span>
+          </div>
+          
+          <p class="text-slate-700 text-sm leading-relaxed">
+            Pak Roni memiliki sebatang pohon misterius di halaman rumahnya. Tanaman tersebut tumbuh tinggi menjulang dengan daun berbentuk sejajar memanjang mirip pedang. Saat diperhatikan, batang pohon ini tumbuh lurus ke atas dan tidak menunjukkan adanya cabang sedikit pun di sepanjang batangnya. Suatu hari, di pangkal akarnya ada bagian tanah yang tergerus air hujan, memperlihatkan untaian akar lebat berbentuk seperti serabut tanpa adanya satu poros akar utama yang kokoh. 
+          </p>
+          <p class="text-slate-700 text-sm leading-relaxed">
+            Tetangga Pak Roni menebak bahwa itu pasti tanaman Dikotil karena batangnya berkayu keras dan sangat kokoh untuk berteduh.
+          </p>
+          
+          <!-- Pertanyaan HOTS -->
+          <div class="bg-white p-4 rounded-xl border border-amber-200 mt-2 space-y-2">
+            <span class="text-xs font-bold text-red-500 uppercase tracking-wide">Pertanyaan Pemantik HOTS:</span>
+            <p class="text-sm font-bold text-slate-800">
+              Apakah tebakan tetangga Pak Roni tersebut tepat secara botani sains? Lakukanlah analisis kritis terhadap karakteristik fisik pohon tersebut dan buktikan apakah ia termasuk kelompok monokotil atau dikotil!
+            </p>
+          </div>
+        </div>
+
+        <!-- Kolom Jawaban Interaktif -->
+        <div class="space-y-3">
+          <label class="block text-sm font-bold text-slate-700">Tuliskan Kerangka Analisis Jawabanmu di Sini:</label>
+          <textarea id="hots-answer-text" rows="5" placeholder="Tuliskan analisis alasanmu di sini... (Contoh: Tebakan tetangga salah, karena pohon Pak Roni memiliki ciri-ciri...)" class="w-full p-4 border-2 rounded-xl focus:outline-none focus:border-emerald-500 text-slate-700 text-sm"></textarea>
+          
+          <div class="flex justify-between items-center">
+            <button onclick="checkHotsAnswer()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 px-6 rounded-xl text-sm shadow transition">
+              Kirim Jawaban & Lihat Kunci Penilaian
+            </button>
+            <span class="text-xs text-slate-500 font-semibold">*Jawaban tersimpan sementara dalam sistem</span>
+          </div>
+        </div>
+
+        <!-- Kunci Umpan Balik Guru -->
+        <div id="hots-feedback" class="hidden bg-emerald-50 border-2 border-emerald-200 p-5 rounded-2xl space-y-3">
+          <h4 class="font-kids text-lg text-emerald-800 font-bold flex items-center gap-2">
+            <i class="fa-solid fa-circle-check text-emerald-600"></i> Rubrik Kunci Jawaban (Mandiri)
+          </h4>
+          <p class="text-xs text-slate-700 leading-relaxed">
+            Bandingkan tulisanmu dengan indikator kunci berikut. Jika jawabanmu memenuhi poin ini, berarti analisismu sudah tepat!
+          </p>
+          <ul class="list-disc pl-5 text-xs text-slate-700 space-y-2">
+            <li><strong>Tebakan Tetangga Salah</strong>: Pohon Pak Roni adalah <strong>Monokotil</strong> (bukan Dikotil).</li>
+            <li><strong>Bukti Fisik 1</strong>: Daunnya berbentuk sejajar memanjang mirip pedang, ciri khas daun monokotil.</li>
+            <li><strong>Bukti Fisik 2</strong>: Batang tumbuh lurus tanpa adanya percabangan.</li>
+            <li><strong>Bukti Fisik 3</strong>: Akar berbentuk serabut lebat tanpa akar utama yang kokoh.</li>
+            <li><strong>Analisis Lanjutan</strong>: Beberapa tumbuhan monokotil (seperti suku pinang-pinangan/kelapa/palem) memang dapat tumbuh tinggi, kokoh, dan berkayu keras meskipun tidak memiliki kambium sejati, sehingga sering disalahartikan sebagai dikotil.</li>
+          </ul>
+          <div class="p-3 bg-white rounded-lg border text-xs font-semibold text-center text-emerald-700">
+            Nilai analisismu secara mandiri: Apakah pemahamanmu sudah mendekati rubrik? Berikan jempol untuk dirimu sendiri! 👍
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-100 border-t text-center py-4 text-xs text-slate-500 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
+      <p>&copy; 2026 SIPOTIL IPA SMP Kelas 7. Dikembangkan oleh Bu Dewi Lismana Sari & Tim Multimedia Pembelajaran.</p>
+      <p class="flex items-center gap-1 font-semibold text-emerald-600">
+        <i class="fa-solid fa-shield-halved"></i> Fitur Interaktif dioptimalkan untuk Layar Sentuh IFP / Smartboard.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ================= JAVASCRIPT LOGIC ================= -->
+  <script>
+    // State Aplikasi
+    let studentName = "";
+    let studentSchool = "";
+    let isLogedIn = false;
+    let currentScore = 0;
+
+    // Database Game Progres Petualangan (Total 9 tantangan)
+    // Level 1: organ, Level 2: klasifikasi, Level 3: labirin
+    // Setiap sub-level: easy, medium, hard
+    const adventureProgress = {
+      l1: { easy: false, medium: false, hard: false },
+      l2: { easy: false, medium: false, hard: false },
+      l3: { easy: false, medium: false, hard: false }
+    };
+
+    // Bank Soal Petualangan
+    const gameData = {
+      1: { // Level 1 - Organ Pembeda
+        easy: {
+          instruction: "Identifikasi struktur akar di bawah ini!",
+          question: "Tumbuhan padi dicabut secara tidak sengaja oleh Budi, ternyata akarnya tidak memiliki akar pokok melainkan tumbuh banyak rambut-rambut akar dari pangkal batang. Jenis akar tersebut adalah...",
+          options: ["Akar Tunggang", "Akar Napas", "Akar Serabut", "Akar Pelekat"],
+          correct: 2,
+          exp: 20,
+          visual: "🌾"
+        },
+        medium: {
+          instruction: "Amatilah struktur pembuluh batang!",
+          question: "Manakah karakteristik batang monokotil yang paling membedakannya dari batang dikotil di bawah ini?",
+          options: [
+            "Batang berkambium dan mempunyai lapisan kulit luar berkayu tebal",
+            "Batang tidak berkambium dan berkas pembuluh pengangkutnya tersebar acak",
+            "Batang bercabang-cabang rimbun dengan serat pembuluh tersusun rapi",
+            "Batang memiliki kambium yang membesar membentuk lingkaran tahun"
+          ],
+          correct: 1,
+          exp: 35,
+          visual: "🪵"
+        },
+        hard: {
+          instruction: "Mari menganalisis keping biji tanaman jagung!",
+          question: "Saat praktikum, Rani mengupas kulit biji jagung. Biji jagung tersebut ternyata utuh dan tidak terbelah secara alami menjadi dua bagian saat diberi tekanan lembut. Hal ini membuktikan jagung memiliki...",
+          options: [
+            "Dua kotiledon (dikotil) yang menyatu kuat",
+            "Hanya satu daun lembaga/kotiledon (monokotil)",
+            "Tiga keping biji yang tidak aktif",
+            "Akar serabut yang menyokong pertumbuhannya"
+          ],
+          correct: 1,
+          exp: 50,
+          visual: "🌽"
+        }
+      },
+      2: { // Level 2 - Klasifikasi Cepat
+        easy: {
+          instruction: "Klasifikasikan Tumbuhan Berikut!",
+          question: "Mana dari kelompok tumbuhan di bawah ini yang SELURUHNYA tergolong ke dalam kelompok MONOKOTIL?",
+          options: [
+            "Jagung, Padi, dan Kelapa",
+            "Mangga, Cabai, dan Kacang Tanah",
+            "Jagung, Rambutan, dan Pepaya",
+            "Bambu, Singkong, dan Jeruk"
+          ],
+          correct: 0,
+          exp: 25,
+          visual: "🥥"
+        },
+        medium: {
+          instruction: "Klasifikasikan Tumbuhan Berikut!",
+          question: "Saat berjalan di taman, kamu mengidentifikasi bunga kembang sepatu memiliki 5 kelopak bunga merah cerah dan daun yang menyirip. Tumbuhan ini merupakan kelompok...",
+          options: ["Monokotil", "Dikotil", "Gymnospermae", "Lumut"],
+          correct: 1,
+          exp: 40,
+          visual: "🌺"
+        },
+        hard: {
+          instruction: "Pilah Tumbuhan Dikotil!",
+          question: "Di kebun sekolah terdapat pohon mangga, pohon pepaya, rumput teki, dan pohon bambu. Berdasarkan pengamatanmu, tanaman dikotil manakah yang memiliki jenis tulang daun menjari dan menyirip berturut-turut?",
+          options: [
+            "Pohon mangga (menyirip) dan pepaya (menjari)",
+            "Pohon pepaya (menjari) dan pohon mangga (menyirip)",
+            "Rumput teki (menjari) dan bambu (menyirip)",
+            "Pohon mangga (menjari) dan rumput teki (menyirip)"
+          ],
+          correct: 1,
+          exp: 60,
+          visual: "🌳"
+        }
+      },
+      3: { // Level 3 - Kunci Determinan & Labirin
+        easy: {
+          instruction: "Membaca Kunci Determinasi Sederhana",
+          question: "Perhatikan kunci determinasi berikut:\n1a. Tumbuhan berpembuluh ... (ke nomor 2)\n1b. Tumbuhan tidak berpembuluh ... (Lumut)\n2a. Memiliki bunga ... (ke nomor 3)\n2b. Tidak memiliki bunga ... (Paku)\n3a. Biji berkeping satu ... (Monokotil)\n3b. Biji berkeping dua ... (Dikotil)\n\nJika Budi meneliti tumbuhan jagung, maka urutan kunci determinasinya adalah...",
+          options: ["1a -> 2a -> 3a", "1b -> 2a -> 3b", "1a -> 2b -> 3a", "1b -> 2b -> Paku"],
+          correct: 0,
+          exp: 30,
+          visual: "🔎"
+        },
+        medium: {
+          instruction: "Menembus Labirin Botani",
+          question: "Kamu sedang terjebak di persimpangan labirin hutan botani. Gerbang keluar berlabel 'Pintu Monokotil'. Di hadapanmu ada empat tanaman merambat yang memiliki ciri daun melengkung, berakar serabut, berdaun menyirip, dan berbatang bercabang. Tanaman manakah yang membimbingmu keluar lewat pintu Monokotil?",
+          options: [
+            "Tanaman yang memiliki akar serabut dan berdaun menyirip",
+            "Tanaman yang memiliki daun melengkung dan berakar serabut",
+            "Tanaman yang memiliki batang bercabang dan berakar serabut",
+            "Tanaman yang berdaun menyirip dan batang bercabang"
+          ],
+          correct: 1,
+          exp: 50,
+          visual: "🚪"
+        },
+        hard: {
+          instruction: "Analisis Struktur Gabungan (Ekstrim)",
+          question: "Ditemukan sebuah spesimen tanaman baru di lereng gunung. Tanaman ini memiliki daun sejajar mirip monokotil, namun ketika batangnya disayat tipis dan diamati di mikroskop, susunan ikatan pembuluhnya membentuk lingkaran teratur dengan kambium aktif di tengahnya. Setelah ditumbuhkan hingga berbunga, ternyata mahkota bunganya selalu berjumlah 5 helai. Kesimpulan klasifikasi ilmiah yang paling tepat berdasarkan bukti botani tersebut adalah...",
+          options: [
+            "Tanaman tersebut diklasifikasikan sebagai Monokotil karena daunnya sejajar adalah organ penentu utama.",
+            "Tanaman tersebut adalah Dikotil, karena karakteristik kambium melingkar dan kelipatan bunga 5 merupakan penentu taksonomi yang lebih kuat daripada variasi bentuk daun.",
+            "Tanaman tersebut bukan monokotil maupun dikotil melainkan kelompok paku-pakuan purba.",
+            "Tanaman tersebut gagal dikelompokkan karena tidak ada kecocokan satupun."
+          ],
+          correct: 1,
+          exp: 75,
+          visual: "🔬"
+        }
+      }
+    };
+
+    // Fungsi Layar Penuh (Fullscreen)
+    function toggleFullScreen() {
+      const fsIcon = document.getElementById('fs-icon');
+      const fsText = document.getElementById('fs-text');
+      
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().then(() => {
+          fsIcon.classList.replace('fa-expand', 'fa-compress');
+          fsText.innerText = "Layar Normal";
+        }).catch(err => {
+          console.log(`Error attempting to enable fullscreen: ${err.message}`);
+        });
+      } else {
+        document.exitFullscreen().then(() => {
+          fsIcon.classList.replace('fa-compress', 'fa-expand');
+          fsText.innerText = "Layar Penuh";
+        });
+      }
+    }
+
+    // Penanganan Login
+    function handleLogin(event) {
+      event.preventDefault();
+      const nameVal = document.getElementById('input-name').value.trim();
+      const schoolVal = document.getElementById('input-school').value.trim();
+
+      if (nameVal && schoolVal) {
+        studentName = nameVal;
+        studentSchool = schoolVal;
+        isLogedIn = true;
+
+        // Tampilkan info siswa di topbar
+        document.getElementById('display-student-name').innerText = studentName;
+        document.getElementById('display-student-school').innerText = studentSchool;
+        document.getElementById('student-tag').classList.remove('hidden');
+
+        // Buka navigasi samping dan ganti layar
+        document.getElementById('side-nav').classList.remove('hidden');
+        document.getElementById('side-nav').classList.add('flex');
+        
+        switchTab('tujuan');
+        updateVisualProgress();
+      }
+    }
+
+    // Logout
+    function logout() {
+      // Sembunyikan navigasi samping dan hapus identitas
+      document.getElementById('side-nav').classList.replace('flex', 'hidden');
+      document.getElementById('student-tag').classList.add('hidden');
+      document.getElementById('input-name').value = "";
+      document.getElementById('input-school').value = "";
+      
+      // Reset progres
+      currentScore = 0;
+      document.getElementById('adventure-score').innerText = "0";
+      for (let lvl in adventureProgress) {
+        for (let diff in adventureProgress[lvl]) {
+          adventureProgress[lvl][diff] = false;
+        }
+      }
+
+      switchTab('welcome');
+    }
+
+    // Pindah Tab / Menu Utama
+    function switchTab(tabId) {
+      // Hilangkan status aktif seluruh tombol nav
+      const navButtons = document.querySelectorAll('.nav-btn');
+      navButtons.forEach(btn => {
+        btn.classList.remove('bg-emerald-50', 'text-emerald-700');
+        btn.classList.add('text-gray-600', 'hover:bg-slate-50');
+      });
+
+      // Beri status aktif ke tombol terpilih
+      const targetNav = document.getElementById(`nav-${tabId}`);
+      if (targetNav) {
+        targetNav.classList.remove('text-gray-600', 'hover:bg-slate-50');
+        targetNav.classList.add('bg-emerald-50', 'text-emerald-700');
+      }
+
+      // Sembunyikan seluruh panel
+      const panes = ['pane-welcome', 'pane-tujuan', 'pane-materi', 'pane-petualangan', 'pane-asesmen', 'pane-hots'];
+      panes.forEach(pane => {
+        const p = document.getElementById(pane);
+        if (p) p.classList.replace('block', 'hidden');
+      });
+
+      // Tampilkan panel tujuan
+      const activePane = document.getElementById(`pane-${tabId}`);
+      if (activePane) {
+        activePane.classList.replace('hidden', 'block');
+      }
+
+      // Jika berpindah ke menu petualangan, render ulang hub statusnya
+      if (tabId === 'petualangan') {
+        renderAdventureHub();
+      }
+    }
+
+    // UPDATE PROGRES BAR VISUAL & STATE LOCK LEVEL
+    function updateVisualProgress() {
+      let totalTasks = 9; // 3 level x 3 kesulitan
+      let completedTasks = 0;
+
+      for (let lvl in adventureProgress) {
+        for (let diff in adventureProgress[lvl]) {
+          if (adventureProgress[lvl][diff]) {
+            completedTasks++;
+          }
+        }
+      }
+
+      const pct = Math.round((completedTasks / totalTasks) * 100);
+      document.getElementById('visual-progress-bar').style.width = `${pct}%`;
+      document.getElementById('pct-text').innerText = `${pct}%`;
+
+      // Simpan skor global
+      document.getElementById('adventure-score').innerText = currentScore;
+      document.getElementById('final-adventure-score').innerText = currentScore;
+
+      // Logika Unlock Level Selanjutnya
+      // Level 2 terbuka jika Level 1 semua kesulitannya (easy, medium, hard) sudah diselesaikan (true)
+      const lvl1Done = adventureProgress.l1.easy && adventureProgress.l1.medium && adventureProgress.l1.hard;
+      const lvl2Done = adventureProgress.l2.easy && adventureProgress.l2.medium && adventureProgress.l2.hard;
+      const lvl3Done = adventureProgress.l3.easy && adventureProgress.l3.medium && adventureProgress.l3.hard;
+
+      const btnLvl2 = document.getElementById('btn-start-l2');
+      if (lvl1Done) {
+        btnLvl2.removeAttribute('disabled');
+        btnLvl2.className = "w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded-xl text-sm transition";
+        btnLvl2.innerText = "Mulai Level 2";
+      } else {
+        btnLvl2.setAttribute('disabled', 'true');
+        btnLvl2.className = "w-full bg-slate-300 text-slate-500 cursor-not-allowed font-bold py-2 rounded-xl text-sm transition";
+        btnLvl2.innerText = "Selesaikan Lvl 1 Dulu";
+      }
+
+      const btnLvl3 = document.getElementById('btn-start-l3');
+      if (lvl2Done) {
+        btnLvl3.removeAttribute('disabled');
+        btnLvl3.className = "w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 rounded-xl text-sm transition";
+        btnLvl3.innerText = "Mulai Level 3";
+      } else {
+        btnLvl3.setAttribute('disabled', 'true');
+        btnLvl3.className = "w-full bg-slate-300 text-slate-500 cursor-not-allowed font-bold py-2 rounded-xl text-sm transition";
+        btnLvl3.innerText = "Selesaikan Lvl 2 Dulu";
+      }
+
+      // Menampilkan ucapan selamat jika semua level selesai
+      if (lvl1Done && lvl2Done && lvl3Done) {
+        document.getElementById('adventure-complete-message').classList.remove('hidden');
+        document.getElementById('game-selection-hub').classList.add('hidden');
+      } else {
+        document.getElementById('adventure-complete-message').classList.add('hidden');
+        document.getElementById('game-selection-hub').classList.remove('hidden');
+      }
+    }
+
+    // Merender tampilan hub level utama
+    function renderAdventureHub() {
+      updateVisualProgress();
+
+      // Update badge level 1
+      const l1Easy = adventureProgress.l1.easy ? '✅ Selesai' : '❌ Belum';
+      const l1Med = adventureProgress.l1.medium ? '✅ Selesai' : '❌ Belum';
+      const l1Hard = adventureProgress.l1.hard ? '✅ Selesai' : '❌ Belum';
+      document.getElementById('l1-easy-state').innerHTML = l1Easy;
+      document.getElementById('l1-medium-state').innerHTML = l1Med;
+      document.getElementById('l1-hard-state').innerHTML = l1Hard;
+
+      const lvl1Done = adventureProgress.l1.easy && adventureProgress.l1.medium && adventureProgress.l1.hard;
+      if (lvl1Done) {
+        document.getElementById('badge-l1').className = "text-emerald-500 text-xs font-bold";
+        document.getElementById('badge-l1').innerHTML = `<i class="fa-solid fa-circle-check"></i> Selesai`;
+      } else {
+        document.getElementById('badge-l1').className = "text-rose-500 text-xs font-bold";
+        document.getElementById('badge-l1').innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Belum Selesai`;
+      }
+
+      // Update badge level 2
+      const l2Easy = adventureProgress.l2.easy ? '✅ Selesai' : (lvl1Done ? '🟡 Siap Main' : '❌ Terkunci');
+      const l2Med = adventureProgress.l2.medium ? '✅ Selesai' : (lvl1Done ? '🟡 Siap Main' : '❌ Terkunci');
+      const l2Hard = adventureProgress.l2.hard ? '✅ Selesai' : (lvl1Done ? '🟡 Siap Main' : '❌ Terkunci');
+      document.getElementById('l2-easy-state').innerHTML = l2Easy;
+      document.getElementById('l2-medium-state').innerHTML = l2Med;
+      document.getElementById('l2-hard-state').innerHTML = l2Hard;
+
+      const lvl2Done = adventureProgress.l2.easy && adventureProgress.l2.medium && adventureProgress.l2.hard;
+      if (lvl2Done) {
+        document.getElementById('badge-l2').className = "text-emerald-500 text-xs font-bold";
+        document.getElementById('badge-l2').innerHTML = `<i class="fa-solid fa-circle-check"></i> Selesai`;
+      } else {
+        document.getElementById('badge-l2').className = "text-rose-500 text-xs font-bold";
+        document.getElementById('badge-l2').innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Belum Selesai`;
+      }
+
+      // Update badge level 3
+      const l3Easy = adventureProgress.l3.easy ? '✅ Selesai' : (lvl2Done ? '🟡 Siap Main' : '❌ Terkunci');
+      const l3Med = adventureProgress.l3.medium ? '✅ Selesai' : (lvl2Done ? '🟡 Siap Main' : '❌ Terkunci');
+      const l3Hard = adventureProgress.l3.hard ? '✅ Selesai' : (lvl2Done ? '🟡 Siap Main' : '❌ Terkunci');
+      document.getElementById('l3-easy-state').innerHTML = l3Easy;
+      document.getElementById('l3-medium-state').innerHTML = l3Med;
+      document.getElementById('l3-hard-state').innerHTML = l3Hard;
+
+      const lvl3Done = adventureProgress.l3.easy && adventureProgress.l3.medium && adventureProgress.l3.hard;
+      if (lvl3Done) {
+        document.getElementById('badge-l3').className = "text-emerald-500 text-xs font-bold";
+        document.getElementById('badge-l3').innerHTML = `<i class="fa-solid fa-circle-check"></i> Selesai`;
+      } else {
+        document.getElementById('badge-l3').className = "text-rose-500 text-xs font-bold";
+        document.getElementById('badge-l3').innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Belum Selesai`;
+      }
+    }
+
+    // GAMEPLAY CONTROLLER
+    let activeLevel = 1;
+    let activeDiff = 'easy';
+
+    function startChallenge(level, difficulty) {
+      // Validasi urutan agar wajib menyelesaikan berurutan
+      if (level === 2) {
+        const lvl1Done = adventureProgress.l1.easy && adventureProgress.l1.medium && adventureProgress.l1.hard;
+        if (!lvl1Done) {
+          showGlobalAlert("Oops! Kamu harus menyelesaikan semua tantangan di Level 1 terlebih dahulu.", "error");
+          return;
+        }
+      }
+      if (level === 3) {
+        const lvl2Done = adventureProgress.l2.easy && adventureProgress.l2.medium && adventureProgress.l2.hard;
+        if (!lvl2Done) {
+          showGlobalAlert("Eits! Selesaikan semua tantangan di Level 2 sebelum melaju ke level determinasi ekstrim.", "error");
+          return;
+        }
+      }
+
+      activeLevel = level;
+      activeDiff = difficulty;
+
+      // Sembunyikan Hub utama & Tampilkan Arena Main
+      document.getElementById('game-selection-hub').classList.add('hidden');
+      document.getElementById('adventure-complete-message').classList.add('hidden');
+      
+      const playground = document.getElementById('game-playground');
+      playground.classList.remove('hidden');
+
+      // Update Tampilan Indikator Arena
+      document.getElementById('play-level-indicator').innerText = `Level ${level}`;
+      document.getElementById('play-difficulty-indicator').innerText = `Kesulitan: ${difficulty}`;
+
+      // Ambil Soal
+      const currentQuestionData = gameData[level][difficulty];
+      
+      // Render Konten Game interaktif
+      const container = document.getElementById('game-interactive-content');
+      
+      // Bersihkan umpan balik lama
+      hideFeedbackAlert();
+
+      // Template Pertanyaan interaktif (optimal untuk IFP layar sentuh)
+      let optionsHtml = "";
+      currentQuestionData.options.forEach((opt, idx) => {
+        optionsHtml += `
+          <button onclick="submitAnswer(${idx})" class="w-full bg-white hover:bg-emerald-50 border-2 border-slate-200 hover:border-emerald-500 text-slate-700 font-medium py-3 px-5 rounded-2xl text-left text-sm md:text-base transition duration-150 active:scale-[0.98] shadow-xs flex items-start gap-3">
+            <span class="bg-slate-100 text-slate-600 font-bold px-2 py-0.5 rounded-md text-xs uppercase shrink-0">${String.fromCharCode(65 + idx)}</span>
+            <span>${opt}</span>
+          </button>
+        `;
+      });
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-xl flex items-center gap-2">
+            <span class="text-3xl">${currentQuestionData.visual}</span>
+            <div>
+              <span class="text-xs font-bold text-emerald-800 tracking-wider uppercase">Misi Utama:</span>
+              <p class="text-xs text-emerald-700 font-semibold">${currentQuestionData.instruction}</p>
+            </div>
+          </div>
+          
+          <h4 class="font-bold text-slate-800 text-sm md:text-lg leading-relaxed bg-white p-4 rounded-xl border">
+            ${currentQuestionData.question}
+          </h4>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-6">
+          ${optionsHtml}
+        </div>
+      `;
+    }
+
+    // Verifikasi Jawaban Siswa
+    function submitAnswer(chosenIdx) {
+      const currentQuestionData = gameData[activeLevel][activeDiff];
+      const feedbackBox = document.getElementById('game-feedback-alert');
+
+      if (chosenIdx === currentQuestionData.correct) {
+        // Jawaban Benar!
+        feedbackBox.className = "mt-4 p-4 rounded-xl text-center font-semibold bg-emerald-100 border border-emerald-400 text-emerald-800";
+        feedbackBox.innerHTML = `
+          <div class="flex flex-col items-center gap-1">
+            <span class="text-2xl">🎉 Hebat! Jawabanmu Benar!</span>
+            <p class="text-xs">Kamu mendapatkan tambahan <span class="font-extrabold text-emerald-700">+${currentQuestionData.exp} XP</span>.</p>
+          </div>
+        `;
+        feedbackBox.classList.remove('hidden');
+
+        // Catat Progres
+        const codeLvl = `l${activeLevel}`;
+        if (!adventureProgress[codeLvl][activeDiff]) {
+          adventureProgress[codeLvl][activeDiff] = true;
+          currentScore += currentQuestionData.exp;
+        }
+
+        // Cari tantangan berikutnya secara berurutan
+        setTimeout(() => {
+          advanceNextChallenge();
+        }, 1500);
+
+      } else {
+        // Jawaban Salah
+        feedbackBox.className = "mt-4 p-4 rounded-xl text-center font-semibold bg-rose-100 border border-rose-400 text-rose-800";
+        feedbackBox.innerHTML = `
+          <div class="flex flex-col items-center gap-1">
+            <span class="text-2xl">😢 Kurang Tepat!</span>
+            <p class="text-xs">Ulas kembali materi tumbuhan monokotil & dikotil lalu coba sentuh jawaban lain.</p>
+          </div>
+        `;
+        feedbackBox.classList.remove('hidden');
+      }
+    }
+
+    // Melaju ke Sub-Tantangan Selanjutnya secara otomatis
+    function advanceNextChallenge() {
+      if (activeDiff === 'easy') {
+        startChallenge(activeLevel, 'medium');
+      } else if (activeDiff === 'medium') {
+        startChallenge(activeLevel, 'hard');
+      } else {
+        // Jika sudah menyelesaikan level hard, kembali ke hub utama level
+        exitPlayground();
+      }
+    }
+
+    // Kembali ke Hub Level
+    function exitPlayground() {
+      document.getElementById('game-playground').classList.add('hidden');
+      renderAdventureHub();
+    }
+
+    // Menyembunyikan Alert Umpan Balik Game
+    function hideFeedbackAlert() {
+      const alert = document.getElementById('game-feedback-alert');
+      alert.classList.add('hidden');
+      alert.innerHTML = "";
+    }
+
+    // MENYIMPAN NILAI PRAKTIK ASESMEN
+    function saveProjectScore() {
+      const score = document.getElementById('input-project-score').value;
+      const feedback = document.getElementById('project-score-feedback');
+      
+      if (score === "" || score < 0 || score > 100) {
+        feedback.className = "text-center font-semibold text-rose-600 mt-2";
+        feedback.innerText = "Masukkan angka nilai proyek yang valid antara 0 - 100!";
+        feedback.classList.remove('hidden');
+        return;
+      }
+
+      feedback.className = "text-center font-semibold text-emerald-700 mt-2";
+      let comment = "";
+      if (score >= 85) {
+        comment = "Luar biasa! Proyekmu menunjukkan kapasitas botani master sejati. Pertahankan kinerjamu!";
+      } else if (score >= 70) {
+        comment = "Bagus sekali! Karakteristik monokotil & dikotil sudah diidentifikasi secara runtut dan tepat.";
+      } else {
+        comment = "Cukup baik. Mari lengkapi kembali deskripsi foto tumbuhanmu agar kriteria laporan terpenuhi.";
+      }
+
+      feedback.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> Nilai proyek sebesar <strong>${score} / 100</strong> berhasil disimpan dalam sistem lokal! <br> <span class="text-xs font-normal text-slate-500">${comment}</span>`;
+      feedback.classList.remove('hidden');
+    }
+
+    // CEK JAWABAN HOTS
+    function checkHotsAnswer() {
+      const text = document.getElementById('hots-answer-text').value.trim();
+      const feedback = document.getElementById('hots-feedback');
+      
+      if (text.length < 15) {
+        showGlobalAlert("Silakan ketikkan analisis gagasanmu terlebih dahulu secara logis (minimal 15 karakter).", "error");
+        return;
+      }
+
+      feedback.classList.remove('hidden');
+      feedback.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // HELPER: Custom Modal Alternatif Alert Bawaan Browser
+    function showGlobalAlert(message, type = "success") {
+      const alertId = "global-custom-modal";
+      let existingModal = document.getElementById(alertId);
+      if (existingModal) existingModal.remove();
+
+      const modalDiv = document.createElement('div');
+      modalDiv.id = alertId;
+      modalDiv.className = "fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4";
+      
+      const bgColor = type === "error" ? "bg-rose-50 border-rose-300" : "bg-emerald-50 border-emerald-300";
+      const icon = type === "error" ? "fa-triangle-exclamation text-rose-600" : "fa-circle-check text-emerald-600";
+      const btnColor = type === "error" ? "bg-rose-600 hover:bg-rose-700" : "bg-emerald-600 hover:bg-emerald-700";
+
+      modalDiv.innerHTML = `
+        <div class="bg-white border-2 rounded-3xl p-6 max-w-sm w-full shadow-2xl text-center space-y-4 ${bgColor}">
+          <i class="fa-solid ${icon} text-4xl"></i>
+          <p class="text-slate-800 font-bold text-sm leading-relaxed">${message}</p>
+          <button onclick="document.getElementById('${alertId}').remove()" class="${btnColor} text-white font-bold py-2 px-6 rounded-full text-xs shadow-md transition">
+            Saya Mengerti
+          </button>
+        </div>
+      `;
+      document.body.appendChild(modalDiv);
+    }
+  </script>
+</body>
+</html>
